@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaultDrop SaaS — Secure Cloud File Vault</title>
+  <style>
+    :root {
+      --bg: #0b1017;
+      --panel: #121923;
+      --panel-2: #17202d;
+      --border: #253244;
+      --text: #e6edf5;
+      --muted: #8fa1b7;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at top right, #132238 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #22d3ee);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #06101a;
+      font-size: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      font-family: var(--mono);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
+    .dot.ok { background: var(--ok); }
+    .dot.bad { background: var(--bad); }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      border: 1px solid;
+    }
+    .alert-ok {
+      background: rgba(34, 197, 94, 0.1);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: #86efac;
+    }
+    .alert-err {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .stat-status {
+      margin-top: 8px;
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--muted);
+    }
+    .status-healthy { color: var(--ok); }
+    .status-warn { color: var(--warn); }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .upload-form {
+      display: grid;
+      grid-template-columns: 1fr 220px auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 720px) {
+      .upload-form { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="file"] {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 14px;
+    }
+
+    button {
+      background: var(--accent);
+      color: #06101a;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    td.mono {
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .empty {
+      padding: 28px 12px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">VD</div>
+        <div>
+          <h1>VaultDrop SaaS</h1>
+          <p class="subtitle">Zero-Trust Cloud File Drop &amp; DynamoDB Audit Ledger</p>
+        </div>
+      </div>
+      <div class="badge">
+        <span class="dot {% if health.healthy %}ok{% elif health.s3_status == 'unconfigured' %}warn{% else %}bad{% endif %}"></span>
+        <span>AWS {{ health.region }} &middot; {{ "HEALTHY" if health.healthy else "DEGRADED" }}</span>
+      </div>
+    </header>
+
+    {% if uploaded_file %}
+    <div class="alert alert-ok">
+      Uploaded <strong>{{ uploaded_file }}</strong> to S3 and recorded metadata in DynamoDB.
+    </div>
+    {% endif %}
+
+    {% if error_message %}
+    <div class="alert alert-err">
+      Upload failed: {{ error_message }}
+    </div>
+    {% endif %}
+
+    <section class="grid-3">
+      <div class="card">
+        <div class="stat-label">S3 Vault Bucket</div>
+        <div class="stat-value">{{ health.s3_bucket or "Not Configured" }}</div>
+        <div class="stat-status {% if health.s3_status == 'healthy' %}status-healthy{% else %}status-warn{% endif %}">
+          Status: {{ health.s3_status }}
+        </div>
+      </div>
+      <div class="card">
+        <div class="stat-label">DynamoDB Audit Table</div>
+        <div class="stat-value">{{ health.dynamodb_table or "Not Configured" }}</div>
+        <div class="stat-status {% if health.dynamodb_status == 'healthy' %}status-healthy{% else %}status-warn{% endif %}">
+          Status: {{ health.dynamodb_status }}
+        </div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Tracked Vault Objects</div>
+        <div class="stat-value">{{ files | length }}</div>
+        <div class="stat-status">Region: {{ health.region }}</div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: 24px;">
+      <h2 class="section-title">Upload File to Vault</h2>
+      <form class="upload-form" action="/upload" method="post" enctype="multipart/form-data">
+        <div>
+          <label for="file">Select File</label>
+          <input id="file" type="file" name="file" required />
+        </div>
+        <div>
+          <label for="uploader">Uploader Identity</label>
+          <input id="uploader" type="text" name="uploader" value="secops-operator" placeholder="e.g. alice@corp" />
+        </div>
+        <button type="submit">Upload to S3</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">DynamoDB File Audit Trail</h2>
+      {% if list_error %}
+      <div class="alert alert-err" style="margin-bottom: 12px;">
+        Unable to query DynamoDB: {{ list_error }}
+      </div>
+      {% endif %}
+      {% if files %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Filename</th>
+              <th>Size (bytes)</th>
+              <th>Uploader</th>
+              <th>S3 Key</th>
+              <th>Uploaded At (UTC)</th>
+              <th>File ID</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in files %}
+            <tr>
+              <td><strong>{{ item.filename }}</strong></td>
+              <td class="mono">{{ item.size_bytes }}</td>
+              <td>{{ item.uploader }}</td>
+              <td class="mono">{{ item.s3_key }}</td>
+              <td class="mono">{{ item.uploaded_at }}</td>
+              <td class="mono">{{ item.file_id }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty">
+        No files recorded in DynamoDB yet. Upload a file above to verify live S3 + DynamoDB integration.
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</body>
+</html>
