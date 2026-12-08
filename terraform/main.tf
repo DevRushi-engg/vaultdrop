@@ -45,9 +45,20 @@ resource "aws_dynamodb_table" "vault_metadata" {
   tags = local.common_tags
 }
 
+resource "aws_vpc" "vault_vpc" {
+  cidr_block           = "10.0.0.0/16"
+  enable_dns_support   = true
+  enable_dns_hostnames = true
+
+  tags = merge(local.common_tags, {
+    Name = "vaultdrop-vpc"
+  })
+}
+
 resource "aws_security_group" "vault_app_sg" {
   name        = "vaultdrop-app-sg"
   description = "Restrict VaultDrop SaaS ingress to HTTPS from internal VPC CIDR"
+  vpc_id      = aws_vpc.vault_vpc.id
 
   ingress {
     description = "HTTPS from internal VPC network"
