@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import boto3
+from boto3.dynamodb.types import Binary
 from botocore.config import Config as BotoConfig
 from botocore.exceptions import BotoCoreError, ClientError, NoCredentialsError
 from dotenv import load_dotenv
@@ -21,9 +22,13 @@ load_dotenv(_PROJECT_ROOT / ".env")
 
 
 def normalize_dynamodb_value(value: Any) -> Any:
-    """Recursively normalize DynamoDB Decimal and nested structures for JSON serialization."""
+    """Recursively normalize DynamoDB Decimal, Binary, and nested structures for JSON/template serialization."""
     if isinstance(value, Decimal):
         return int(value) if value % 1 == 0 else float(value)
+    if isinstance(value, Binary):
+        return bytes(value).decode("utf-8", errors="replace")
+    if isinstance(value, (bytes, bytearray)):
+        return bytes(value).decode("utf-8", errors="replace")
     if isinstance(value, list):
         return [normalize_dynamodb_value(v) for v in value]
     if isinstance(value, dict):
