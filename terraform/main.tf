@@ -2,7 +2,7 @@ data "aws_caller_identity" "current" {}
 
 locals {
   common_tags = {
-    Environment = "development"
+    Environment = var.environment
     ManagedBy   = "terraform"
     Project     = var.project
   }
